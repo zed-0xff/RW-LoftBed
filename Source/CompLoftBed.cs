@@ -22,10 +22,18 @@ namespace zed_0xff.LoftBed
             }
         }
 
+#if RW16
+        public override void PostDeSpawn(Map map, DestroyMode mode = DestroyMode.Vanish)
+#else
         public override void PostDeSpawn(Map map)
+#endif
         {
             BedCache.Remove(parent, map);
+#if RW16
+            base.PostDeSpawn(map, mode);
+#else
             base.PostDeSpawn(map);
+#endif
         }
     }
 }

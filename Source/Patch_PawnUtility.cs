@@ -10,6 +10,21 @@ namespace zed_0xff.LoftBed {
     static class Patch_GainComfortFromCellIfPossible
     {
         // vanilla GainComfortFromCellIfPossible() might skip LoftBed if there's another building under it
+#if RW16
+        static bool Prefix(ref Pawn p, int delta, bool chairsOnly)
+        {
+            if (!p.Spawned || !p.IsHashIntervalTick(15, delta) || chairsOnly)
+                return true;
+
+            // returns only Loft beds!
+            var loft_bed = BedCache.currentBedFor(p);
+            if( loft_bed == null )
+                return true;
+
+            PawnUtility.GainComfortFromThingIfPossible(p, loft_bed, delta);
+            return false;
+        }
+#else
         static bool Prefix(ref Pawn p, bool chairsOnly)
         {
             if (!p.Spawned || Find.TickManager.TicksGame % 10 != 0 || chairsOnly)
@@ -23,5 +38,6 @@ namespace zed_0xff.LoftBed {
             PawnUtility.GainComfortFromThingIfPossible(p, loft_bed);
             return false;
         }
+#endif
     }
 }
