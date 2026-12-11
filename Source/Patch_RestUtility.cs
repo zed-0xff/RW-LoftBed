@@ -2,8 +2,6 @@ using HarmonyLib;
 using RimWorld;
 using System;
 using System.Collections.Generic;
-using System.Reflection;
-using UnityEngine;
 using Verse;
 
 namespace zed_0xff.LoftBed {
@@ -13,7 +11,7 @@ namespace zed_0xff.LoftBed {
     {
         static void Postfix(ref Building_Bed __result, Pawn p, ref int? sleepingSlot)
         {
-            if ( __result != null || p == null || p.Map == null )
+            if ( p == null || !p.Spawned || p.CurJob == null || !p.GetPosture().InBed() )
                 return;
 
             List<Thing> things = p.Position.GetThingList(p.Map);
@@ -27,17 +25,27 @@ namespace zed_0xff.LoftBed {
             if( beds.Count < 2 )
                 return;
 
+            Building_Bed jobBed = LoftBedOccupantUtility.CurrentJobBed(p);
+            if( jobBed != null
+                && beds.Contains(jobBed)
+                && LoftBedOccupantUtility.TryGetSleepingSlot(jobBed, p.Position, out int jobSlot) ){
+                __result = jobBed;
+                sleepingSlot = jobSlot;
+                return;
+            }
+
+            if ( __result != null )
+                return;
+
             foreach( Building_Bed bed in beds ){
-                List<Pawn> owners = bed.OwnersForReading;
-                for (int i = 0; i < owners.Count; i++){
-                    if( owners[i] == p ){
+                for (int i = 0; i < bed.SleepingSlotsCount; i++){
+                    if( bed.GetSleepingSlotPos(i) == p.Position && bed.GetCurOccupant(i) == p ){
                         __result = bed;
                         sleepingSlot = i;
+                        return;
                     }
                 }
             }
-
-            // keep original result?
         }
     }
 }
